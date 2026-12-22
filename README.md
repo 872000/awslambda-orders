@@ -142,7 +142,7 @@ cd awslambda-orders
 python3 -m unittest discover -s tests -v
 ```
 
-31 tests, fully offline — no AWS credentials, no network, no `boto3`
+33 tests, fully offline — no AWS credentials, no network, no `boto3`
 or `moto` installed. The suite drives `src/handler.py` through the same
 API Gateway proxy events Lambda receives, against a hand-rolled fake
 DynamoDB table (`tests/fake_dynamodb.py`) injected via the handler's

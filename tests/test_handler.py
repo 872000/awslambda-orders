@@ -116,6 +116,18 @@ class HandlerTestCase(unittest.TestCase):
         self.assertEqual(body["customer_id"], "cust-1")
         self.assertEqual(body["total_cents"], 3999)
 
+    def test_create_rejects_invalid_base64_body(self):
+        response = handler.lambda_handler(
+            {
+                "httpMethod": "POST",
+                "path": "/orders",
+                "body": "!!!not-base64!!!",
+                "isBase64Encoded": True,
+            }
+        )
+        self.assertEqual(response["statusCode"], 400)
+        self.assertIn("JSON", json.loads(response["body"])["error"])
+
     def test_create_rejects_empty_body(self):
         status, body = self.call("POST", "/orders", body=None)
         self.assertEqual(status, 400)

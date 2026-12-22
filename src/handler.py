@@ -80,7 +80,13 @@ def _parse_body(event):
     """Parse a JSON request body; returns (data, error_response)."""
     raw = event.get("body") or ""
     if event.get("isBase64Encoded"):
-        raw = base64.b64decode(raw).decode("utf-8")
+        try:
+            # validate=True so stray characters are rejected instead of
+            # silently discarded; binascii.Error and UnicodeDecodeError
+            # are both ValueErrors.
+            raw = base64.b64decode(raw, validate=True).decode("utf-8")
+        except ValueError:
+            return None, _error(400, "Request body must be valid JSON")
     if not raw.strip():
         return None, _error(400, "Request body must be valid JSON")
     try:
